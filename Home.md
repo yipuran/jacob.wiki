@@ -16,6 +16,7 @@ JacobApplication を継承したクラスをフィルタで指定する。
 ```
 ## URIによる応答レスポンス実装の振り分け
 JacobApplication を継承したクラスの　init() メソッドで定義する
+(　Webアプリ、コンテキスト名＝'sample' の例)
 ```java
 public class SampleApplication extends JacobApplication {
        @Override
@@ -27,6 +28,8 @@ public class SampleApplication extends JacobApplication {
 
           // class ContactResponder implements JsonResponder を呼び出す設定
           translater.add("/sample/json/contact", ContactResponder.class);
+
+          return translater;
        }
 ```
 **目的の処理は、この振り分けで実行される JsonResponderを実装するクラスで処理を記述する**
