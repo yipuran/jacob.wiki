@@ -60,13 +60,41 @@ public class SampleResponder implements JsonResponder{
 数値パラメータを受信するための **getParameterValueInt 、getParameterValueLong** も用意されいる
 
 
-###### ServletContext の取得
+**ServletContext の取得**
+
 JsonResponder 以下のクラス内で、サーブレットコンテキストを参照したい場合がある。
 以下のように、@Inject で Google guice によりインスタンスが注入されるようになっており
 この為の Module を書く必要はない。
 ```java
 @Inject private ServletContext servletContext;
 ```
+**リクエストBODYの取得**
+
+HttpServletRequest から InputStreamを取得して読み込む例。
+```java
+public class SampleResponder implements JsonResponder{
+   @Override
+   public String answer(HttpServletRequest request){
+      String body = getRequestBody(request);
+      //
+      return "{ 'status': 0 }";
+   }
+   private String getRequestBody(HttpServletRequest request){
+       String rtn = null;
+       try(Scanner s = new Scanner(request.getInputStream(), "UTF-8").useDelimiter("\\A")){
+           StringBuilder sb = new StringBuilder();
+           while(s.hasNext()){
+              sb.append(s.next());
+           }
+           rtn = sb.toString();
+        }catch(Exception ex){
+           logger.warn(ex.getMessage(), ex);
+        }
+        return rtn;
+   }
+}
+```
+
 
 #### テキスト以外を返したい時、
 JSONを返す目的で構成されたＷｅｂアプリケーションではあるけれど、バイナリデータを返すために
