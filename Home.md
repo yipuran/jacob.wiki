@@ -8,15 +8,37 @@ JacobApplication を継承したクラスをフィルタで指定する。
          <param-name>applicationClassName</param-name>
          <param-value>jp.sample.SampleApplication</param-value>
      </init-param>
+     <init-param>
+         <param-name>accessPath</param-name>
+         <param-value>*</param-value>
+     </init-param>
+     <init-param>
+         <param-name>customHeaders</param-name>
+         <param-value>X-Requested-With,X-some,X-foo</param-value>
+     </init-param>
+     <init-param>
+         <param-name>allowMethods</param-name>
+         <param-value>GET,POST,OPTIONS</param-value>
+     </init-param>
  </filter>
  <filter-mapping>
     <filter-name>JacobFilter</filter-name>
     <url-pattern>/*</url-pattern>
  </filter-mapping>
 ```
+### フィルタ init-param 設定
+
+|param-name|param-value|
+|:-|:-|
+|applicationClassName|JacobApplication 継承クラスを指定する|
+|accessPath|HTTPレスポンスヘッダ<br>Access-Control-Allow-Origin<br>出力する内容を記述する<br>省略時は、"＊"|
+|customHeaders|HTTPレスポンスヘッダ<br>Access-Control-Allow-Headers<br>出力する内容を記述する<br>省略時は、"Content-Type"|
+|allowMethods|HTTPレスポンスヘッダ<br>Access-Control-Allow-Methods<br>出力する内容を記述する<br>省略時は、"GET,POST"|
+- Access-Control-Request-Headers については、Access-Control-Allow-Headers と同じ内容を付与する
+
 ## URIによる応答レスポンス実装の振り分け
 JacobApplication を継承したクラスの　init() メソッドで定義する
-(　Webアプリ、コンテキスト名＝'sample' の例)
+(Webアプリ、コンテキスト名＝'sample' の例)
 ```java
 public class SampleApplication extends JacobApplication {
        @Override
@@ -31,9 +53,13 @@ public class SampleApplication extends JacobApplication {
 
           return translater;
        }
+}
 ```
-**目的の処理は、この振り分けで実行される JsonResponderを実装するクラスで処理を記述する**
+
+**目的の処理は、この振り分けで実行されるJsonResponderを実装するクラスで処理を記述する**
+
 ## JsonResponderの実装
+
 JSONをHTTP応答結果として返すように、interface 定義として JsonResponder が存在する。
 ```java
 public interface JsonResponder{
@@ -95,12 +121,19 @@ public class SampleResponder implements JsonResponder{
 }
 ```
 
-
 #### テキスト以外を返したい時、
+
 JSONを返す目的で構成されたＷｅｂアプリケーションではあるけれど、バイナリデータを返すために
 HttpServletResponse をJsonResponder 以下のクラス内で取得できるようになっているのでこれを利用することが可能なっている。
+
 ```java
 @Response  private  HttpServletResponse  response;
 
 response.setContentType("application/octet-stream");
 ```
+
+## 自動的なHTTP404応答
+以下のケースは、HTTP ステータス 404 を自動で出力する。
+
+- JacobApplication で定義するURI以外の要求を受けた。
+- JsonResponder の answer で null を返した。
