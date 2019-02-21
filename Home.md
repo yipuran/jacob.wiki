@@ -20,6 +20,14 @@ JacobApplication を継承したクラスをフィルタで指定する。
          <param-name>allowMethods</param-name>
          <param-value>GET,POST,OPTIONS</param-value>
      </init-param>
+     <init-param>
+         <param-name>allowCredentials</param-name>
+         <param-value>true</param-value>
+     </init-param>
+     <init-param>
+         <param-name>exposeHeaders</param-name>
+         <param-value>X-some,X-foo</param-value>
+     </init-param>
  </filter>
  <filter-mapping>
     <filter-name>JacobFilter</filter-name>
@@ -30,11 +38,13 @@ JacobApplication を継承したクラスをフィルタで指定する。
 
 |param-name|param-value|
 |:-|:-|
-|applicationClassName|JacobApplication 継承クラスを指定する|
+|applicationClassName|JacobApplication 継承クラスを指定する（必須）|
 |accessPath|HTTPレスポンスヘッダ<br>Access-Control-Allow-Origin<br>出力する内容を記述する<br>省略時は、"＊"|
 |customHeaders|HTTPレスポンスヘッダ<br>Access-Control-Allow-Headers<br>出力する内容を記述する<br>省略時は、"Content-Type"|
-|allowMethods|HTTPレスポンスヘッダ<br>Access-Control-Allow-Methods<br>出力する内容を記述する<br>省略時は、"GET,POST"|
-- Access-Control-Request-Headers については、Access-Control-Allow-Headers と同じ内容を付与する
+|allowMethods|HTTPレスポンスヘッダ<br>Access-Control-Allow-Methods<br>出力する内容を記述する<br>省略時は、"GET,POST,OPTIONS"|
+|allowCredentials|HTTPレスポンスヘッダ<br>Access-Control-Allow-Credentials<br>出力する内容を記述する<br>省略した場合出力しない|
+|exposeHeaders|HTTPレスポンスヘッダ<br>Access-Control-Expose-Headers<br>出力する内容を記述する<br>省略した場合出力しない|
+
 
 ## URIによる応答レスポンス実装の振り分け
 JacobApplication を継承したクラスの　init() メソッドで定義する
